@@ -1,0 +1,226 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role{
+  ADMIN
+  USER
+}
+
+model Admin {
+  id                  Int       @id @default(autoincrement())
+  name                String    @db.VarChar(191)
+  email               String    @unique @db.VarChar(191)
+  password            String    @db.VarChar(255)
+  role                String    @default("admin") @db.VarChar(10)
+  resetPasswordOtp    String?   @db.VarChar(255)
+  resetPasswordExpire DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model Interest {
+  id            Int      @id @default(autoincrement())
+  rate          Float
+  effectiveDate DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Loan {
+  id               Int             @id @default(autoincrement())
+  userId           Int
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount           Float
+  availableAmount  Float
+  totalMonths      Int
+  paidMonths       Int             @default(0)
+  interestRate     Float
+  startDate        DateTime        @default(now())
+  completionDate   String          @default("-")
+  status           String          @default("active") @db.VarChar(20)
+  totalAmountPaid  Float           @default(0)
+  remainingBalance Float
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  repaymentSlips   RepaymentSlip[]
+
+  @@index([userId, status])
+}
+
+model RepaymentSlip {
+  id         Int      @id @default(autoincrement())
+  loanId     Int
+  loan       Loan     @relation(fields: [loanId], references: [id])
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  amount     Float
+  slipUrl    String   @db.VarChar(255)
+  uploadDate DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Content {
+  id        Int      @id @default(autoincrement())
+  type      String   @unique @db.VarChar(20)
+  title     String   @db.VarChar(191)
+  content   String   @db.Text
+  version   String   @default("1.0") @db.VarChar(10)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FAQ {
+  id        Int      @id @default(autoincrement())
+  question  String   @db.Text
+  answer    String   @db.Text
+  category  String   @default("general") @db.VarChar(20)
+  isActive  Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id                      Int                @id @default(autoincrement())
+  name                    String?            @db.VarChar(191)
+  email                   String             @unique @db.VarChar(191)
+  password                String?            @db.VarChar(255)
+  contactNumber           String?            @db.VarChar(20)
+  image                   String             @default("") @db.VarChar(255)
+  status                  Boolean            @default(true)
+  resetPasswordOtp        String?            @db.VarChar(255)
+  resetPasswordExpire     DateTime?
+  role                    String             @default("user") @db.VarChar(10)
+  // role                    Role               @default(USER)
+  emailVerified           Boolean            @default(false)
+  emailVerificationOtp    String?            @db.VarChar(255)
+  emailVerificationExpire DateTime?
+  fullName                String?            @db.VarChar(191)
+  dateOfBirth             DateTime?
+  phoneNumber             String?            @db.VarChar(20)
+  address                 String?            @db.Text
+  country                 String?            @db.VarChar(100)
+  state                   String?            @db.VarChar(100)
+  city                    String?            @db.VarChar(100)
+  postalCode              String?            @db.VarChar(20)
+  governmentId            String?            @db.VarChar(255)
+  profileCompleted        Boolean            @default(false)
+ 
+  interestRate            Float?
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+  loans                   Loan[]
+  callLogs                CallLog[]
+  deviceInfomation        DeviceInfomation[]
+
+  repaymentSlips          RepaymentSlip[]
+  notifications           Notification[]
+  supportTickets          SupportTicket[]
+  feedback                Feedback[]
+
+  @@index([email])
+  @@index([emailVerified])
+  @@index([profileCompleted])
+}
+
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String    @db.VarChar(191)
+  message   String    @db.Text
+  type      String    @default("general") @db.VarChar(20)
+  isRead    Boolean   @default(false)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model SupportTicket {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id])
+  subject    String    @db.VarChar(191)
+  message    String    @db.Text
+  category   String    @db.VarChar(50)
+  status     String    @default("open") @db.VarChar(20)
+  adminReply String?   @db.Text
+  repliedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model TermsAndConditions {
+  id        Int      @id @default(autoincrement())
+  version   String   @db.VarChar(10)
+  content   String   @db.Text
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model PrivacyAndPolicys {
+  id        Int      @id @default(autoincrement())
+  version   String   @db.VarChar(10)
+  content   String   @db.Text
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+// Stores call log arrays (raw call logs JSON per user or standalone)
+model CallLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  // Raw array of call log entries (stored as JSON)
+  logs      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// Store Device Infomation array (raw call logs JSON per user or standalone)
+model DeviceInfomation {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  user       User?    @relation(fields: [userId], references: [id])
+  // Raw array of Device Infomationentries (stored as JSON)
+  deviceInfo Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Feedback {
+  id        Int      @id @default(autoincrement())
+  email     String   @db.VarChar(191)
+  subject   String   @db.VarChar(255)
+  message   String   @db.Text
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  status    String   @default("pending") @db.VarChar(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([userId])
+  @@index([status])
+}

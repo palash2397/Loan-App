@@ -1,0 +1,12 @@
+-- CreateTable
+CREATE TABLE `PrivacyAndPolicys` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `version` VARCHAR(10) NOT NULL,
+    `content` TEXT NOT NULL,
+    `isActive` BOOLEAN NOT NULL DEFAULT true,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `PrivacyAndPolicys_isActive_idx`(`isActive`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
